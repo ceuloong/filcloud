@@ -7,6 +7,7 @@ import 'package:fils_link/tool/app_session.dart';
 import 'package:fils_link/page/asset_page.dart';
 import 'package:fils_link/page/home_page.dart';
 import 'package:fils_link/page/node_page.dart';
+import 'package:fils_link/theme/app_theme.dart';
 import 'package:fils_link/tool/app_tabs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -97,8 +98,9 @@ class _StartState extends State<Start> {
   Widget build(BuildContext context) {
     // 同步一次，确保冷启动/热重载后状态一致
     AppTabs.activeIndex.value = _currentIndex.value;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.pageBackground,
       body: Obx(
         () => Stack(
           children: [
@@ -111,69 +113,54 @@ class _StartState extends State<Start> {
               bottom: 0,
               left: 0,
               right: 0,
-              child: ClipRRect(
+              child: ClipRect(
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 55, sigmaY: 55),
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                   child: Container(
                     width: double.infinity,
-                    height: 50 + MediaQuery.of(context).padding.bottom,
-                    padding: EdgeInsets.only(
-                        top: 5,
-                        bottom: (MediaQuery.of(context).padding.bottom - 10)
-                            .clamp(0.0, double.infinity)),
+                    height: AppInsets.tabBarHeight(context),
+                    padding: EdgeInsets.only(bottom: bottomInset),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.3), // 透明度
+                      color: Colors.white.withValues(alpha: 0.92),
                       border: const Border(
-                        top: BorderSide(
-                          color: Colors.grey,
-                          width: 0.1,
-                        ),
+                        top: BorderSide(color: AppColors.divider),
                       ),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: _bar.map((e) {
-                        return InkWell(
-                          highlightColor: Colors.transparent,
-                          splashColor: Colors.transparent,
-                          onTap: () {
-                            _pageController.animateToPage(
-                              _bar.indexOf(e),
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOut,
-                            );
-                            final idx = _bar.indexOf(e);
-                            _currentIndex.value = idx;
-                            AppTabs.activeIndex.value = idx;
-                          },
-                          child: Column(
-                            children: [
-                              SvgPicture.asset('assets/icons/$e',
-                                  width: 30,
-                                  height: 30,
-                                  fit: BoxFit.contain,
-                                  colorFilter: ColorFilter.mode(
-                                    _currentIndex.value == _bar.indexOf(e)
-                                        ? const Color(0xff3378F7)
-                                        : const Color(0xff959595),
-                                    BlendMode.srcIn,
-                                  )),
-                              const SizedBox(height: 1),
-                              Text(
-                                _title[_bar.indexOf(e)],
-                                style: TextStyle(
-                                  color:
-                                      _currentIndex.value == _bar.indexOf(e)
-                                          ? const Color(0xff3378F7)
-                                          : const Color(0xff959595),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
+                      children: List.generate(_bar.length, (index) {
+                        final selected = _currentIndex.value == index;
+                        final color = selected
+                            ? AppColors.primary
+                            : AppColors.textSecondary;
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              _pageController.animateToPage(
+                                index,
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                              );
+                              _currentIndex.value = index;
+                              AppTabs.activeIndex.value = index;
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _tabIcon(index, color),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _title[index],
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         );
-                      }).toList(),
+                      }),
                     ),
                   ),
                 ),
@@ -182,6 +169,24 @@ class _StartState extends State<Start> {
           ],
         ),
       ),
+    );
+  }
+
+  /// 首页图标资源缺失，用系统图标代替，避免加载失败。其余三个沿用已有 svg。
+  Widget _tabIcon(int index, Color color) {
+    if (index == 0) {
+      return Icon(
+        _currentIndex.value == 0 ? Icons.home_rounded : Icons.home_outlined,
+        size: 24,
+        color: color,
+      );
+    }
+    return SvgPicture.asset(
+      'assets/icons/${_bar[index]}',
+      width: 24,
+      height: 24,
+      fit: BoxFit.contain,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:fils_link/package/data.dart';
 import 'package:fils_link/package/http_data.dart';
 import 'package:fils_link/package/save_data.dart';
 import 'package:fils_link/service/passkey_service.dart';
+import 'package:fils_link/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -178,34 +179,20 @@ class _SecurityCenterPageState extends State<SecurityCenterPage> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          '安全中心',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: const Color(0xffF2F3F6),
-        foregroundColor: Colors.black,
-        elevation: 0,
+        title: const Text('安全中心'),
       ),
-      backgroundColor: const Color(0xffF2F3F6),
+      backgroundColor: AppColors.pageBackground,
       body: ListView(
         padding: EdgeInsets.only(
-          top: 20,
-          left: 20,
-          right: 20,
-          bottom: MediaQuery.of(context).padding.bottom + 20,
+          top: 12,
+          left: 16,
+          right: 16,
+          bottom: MediaQuery.paddingOf(context).bottom + 20,
         ),
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.all(Radius.circular(20)),
-            ),
+            decoration: AppDecorations.card,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -219,7 +206,7 @@ class _SecurityCenterPageState extends State<SecurityCenterPage> {
                 Text(
                   '添加成功后可直接使用通行密钥登录',
                   style: textTheme.bodySmall?.copyWith(
-                    color: Colors.grey.shade700,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -229,11 +216,11 @@ class _SecurityCenterPageState extends State<SecurityCenterPage> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_passkeys.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
                     child: Text(
                       '尚未绑定通行密钥',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: AppColors.textSecondary),
                     ),
                   )
                 else
@@ -251,13 +238,16 @@ class _SecurityCenterPageState extends State<SecurityCenterPage> {
                           ? null
                           : Text(
                               sub,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey.shade600,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: AppColors.negative,
+                        ),
                         onPressed: _passkeyActionBusy
                             ? null
                             : () => unawaited(_confirmDelete(row)),
@@ -276,7 +266,10 @@ class _SecurityCenterPageState extends State<SecurityCenterPage> {
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text('添加通行密钥'),
                   ),

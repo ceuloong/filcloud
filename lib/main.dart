@@ -3,6 +3,7 @@ import 'package:fils_link/page/login_page.dart';
 import 'package:fils_link/service/api_service.dart';
 import 'package:fils_link/service/push_notification_service.dart';
 import 'package:fils_link/start/start.dart';
+import 'package:fils_link/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,6 +27,7 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       navigatorKey: ApiService.navigatorKey, // 绑定全局 navigatorKey
       title: 'FilCloud',
+      theme: AppTheme.light(),
       builder: (context, child) {
         // 设置字体大小不随系统设置变化
         return MediaQuery(
@@ -44,7 +46,10 @@ class MyApp extends StatelessWidget {
               return const LoginPage(); // 用户未登录，跳转到登录页面
             }
           } else {
-            return const CircularProgressIndicator(); // 加载中显示等待圈
+            return const Scaffold(
+              backgroundColor: AppColors.pageBackground,
+              body: Center(child: CircularProgressIndicator()),
+            );
           }
         },
       ),

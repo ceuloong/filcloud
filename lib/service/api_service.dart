@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:get/get.dart' hide Response;
 
 import '../page/login_page.dart';
+import '../theme/app_theme.dart';
 import '../tool/app_session.dart';
 
 /// `ApiService` 是一个全局的网络请求和监听服务
@@ -43,7 +44,7 @@ class ApiInterceptor extends Interceptor {
           context: context,
           barrierDismissible: true,
           barrierLabel: '通知',
-          barrierColor: Colors.black.withOpacity(0.2),
+          barrierColor: Colors.black.withValues(alpha: 0.2),
           transitionDuration: const Duration(milliseconds: 300),
           pageBuilder: (context, animation1, animation2) {
             return Center(
@@ -59,13 +60,13 @@ class ApiInterceptor extends Interceptor {
                   ),
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppMetrics.radius),
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
                         child: Container(
                           height: 170,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha: 0.92),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,9 +78,9 @@ class ApiInterceptor extends Interceptor {
                                     child: Text(
                                       '登录已过期，请重新登录',
                                       style: TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -97,15 +98,15 @@ class ApiInterceptor extends Interceptor {
                                   decoration: const BoxDecoration(
                                       border: Border(
                                     top: BorderSide(
-                                        color: Color(0xffCCCCCC), width: 0.5),
+                                        color: AppColors.divider, width: 0.5),
                                   )),
                                   child: const Center(
                                     child: Text(
                                       '确认',
                                       style: TextStyle(
-                                        color: Color(0xff005FEB),
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.primary,
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),

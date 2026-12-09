@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fils_link/service/slide_captcha_service.dart';
+import 'package:fils_link/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -122,9 +123,12 @@ class _LoginSlideCaptchaDialogState extends State<LoginSlideCaptchaDialog> {
             children: [
               _buildHeader(),
               const SizedBox(height: 4),
-              Text(
+              const Text(
                 '拖动下方滑块或拼图块对齐缺口后，点「确认验证」',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: 12),
               _buildBody(),
@@ -141,7 +145,11 @@ class _LoginSlideCaptchaDialogState extends State<LoginSlideCaptchaDialog> {
         const Expanded(
           child: Text(
             '安全验证',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
         IconButton(
@@ -320,9 +328,9 @@ class _SlidePuzzleBoard extends StatelessWidget {
   static Color? _accentFor(_VerifyState s) {
     switch (s) {
       case _VerifyState.success:
-        return const Color(0xff2BB673);
+        return AppColors.positive;
       case _VerifyState.failed:
-        return const Color(0xffE0463A);
+        return AppColors.negative;
       case _VerifyState.idle:
       case _VerifyState.verifying:
         return null;
@@ -368,16 +376,16 @@ class _VerifyFeedbackOverlay extends StatelessWidget {
           ),
         );
       case _VerifyState.success:
-        return const _FeedbackBanner(
-          key: ValueKey('success'),
-          color: Color(0xCC2BB673),
+        return _FeedbackBanner(
+          key: const ValueKey('success'),
+          color: AppColors.positive.withValues(alpha: 0.8),
           icon: Icons.check_circle,
           text: '验证通过',
         );
       case _VerifyState.failed:
-        return const _FeedbackBanner(
-          key: ValueKey('failed'),
-          color: Color(0xCCE0463A),
+        return _FeedbackBanner(
+          key: const ValueKey('failed'),
+          color: AppColors.negative.withValues(alpha: 0.8),
           icon: Icons.cancel,
           text: '验证失败',
         );

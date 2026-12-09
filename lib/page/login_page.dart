@@ -4,11 +4,11 @@ import 'package:fils_link/config/api_config.dart';
 import 'package:fils_link/package/save_data.dart';
 import 'package:fils_link/service/passkey_service.dart';
 import 'package:fils_link/service/push_notification_service.dart';
+import 'package:fils_link/theme/app_theme.dart';
 import 'package:fils_link/tool/app_session.dart';
 import 'package:fils_link/tool/home_state_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../package/data.dart';
@@ -277,7 +277,7 @@ class _LoginPageState extends State<LoginPage> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xffF3F1F8),
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -289,42 +289,29 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/login_2.svg',
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xff4184EC),
-                            BlendMode.srcIn,
-                          ),
-                          width: 44,
-                          height: 44,
-                        ),
-                        Text(
-                          'ilCloud',
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontSize: 26,
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'FilCloud',
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontSize: 28,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '使用账号登录',
                       textAlign: TextAlign.center,
                       style: textTheme.bodyLarge?.copyWith(
-                        color: Colors.grey.shade700,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 28),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xffD1D1D6)),
+                        borderRadius: BorderRadius.circular(AppMetrics.radius),
+                        border: Border.all(color: AppColors.divider),
                       ),
                       child: AnimatedSize(
                         duration: const Duration(milliseconds: 320),
@@ -375,10 +362,10 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ),
                             if (_step == _LoginStep.enterPassword) ...[
-                              Divider(
+                              const Divider(
                                 height: 1,
                                 thickness: 1,
-                                color: Colors.grey.shade300,
+                                color: AppColors.divider,
                               ),
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(
@@ -409,181 +396,73 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 20),
                     if (_step == _LoginStep.enterUsername) ...[
+                      Obx(() {
+                        final passkeyBusy = _passkeyBusy.value;
+                        return FilledButton(
+                          onPressed: (usernameFilled && !passkeyBusy)
+                              ? () => unawaited(_onContinue())
+                              : null,
+                          child: const Text('继续'),
+                        );
+                      }),
+                      const SizedBox(height: 10),
                       Obx(
-                        () => Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: (usernameFilled &&
-                                        !_passkeyBusy.value)
-                                    ? () => unawaited(_onContinue())
-                                    : null,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xff0071E3),
-                                  disabledBackgroundColor: const Color(0xff0071E3)
-                                      .withValues(alpha: 0.35),
-                                  foregroundColor: Colors.white,
-                                  disabledForegroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Text(
-                                  '继续',
-                                  style: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: _passkeyBusy.value
-                                    ? null
-                                    : () => unawaited(_loginWithPasskey()),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.black,
-                                  disabledBackgroundColor:
-                                      Colors.black.withValues(alpha: 0.5),
-                                  foregroundColor: Colors.white,
-                                  disabledForegroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Text(
-                                  '通行密钥',
-                                  style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        () => OutlinedButton(
+                          onPressed: _passkeyBusy.value
+                              ? null
+                              : () => unawaited(_loginWithPasskey()),
+                          child: const Text('通行密钥'),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         '通行密钥需 iOS 15+ 且已在系统内配置',
                         textAlign: TextAlign.center,
                         style: textTheme.labelSmall?.copyWith(
-                          color: Colors.grey.shade600,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ] else if (_step == _LoginStep.preparingPassword) ...[
-                      FilledButton(
+                      const FilledButton(
                         onPressed: null,
-                        style: FilledButton.styleFrom(
-                          backgroundColor:
-                              const Color(0xff0071E3).withValues(alpha: 0.45),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          '继续',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: Text('继续'),
                       ),
                     ] else ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: _loggingIn
-                                  ? null
-                                  : () => unawaited(_submitPasswordLogin()),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xff0071E3),
-                                disabledBackgroundColor: const Color(0xff0071E3)
-                                    .withValues(alpha: 0.5),
-                                foregroundColor: Colors.white,
-                                disabledForegroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
+                      FilledButton(
+                        onPressed: _loggingIn
+                            ? null
+                            : () => unawaited(_submitPasswordLogin()),
+                        child: _loggingIn
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: _loggingIn
-                                  ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      '登录',
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Obx(
-                              () => FilledButton(
-                                onPressed: (_passkeyBusy.value || _loggingIn)
-                                    ? null
-                                    : () => unawaited(_loginWithPasskey()),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.black,
-                                  disabledBackgroundColor:
-                                      Colors.black.withValues(alpha: 0.5),
-                                  foregroundColor: Colors.white,
-                                  disabledForegroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Text(
-                                  '通行密钥',
-                                  style: textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                              )
+                            : const Text('登录'),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 10),
+                      Obx(
+                        () => OutlinedButton(
+                          onPressed: (_passkeyBusy.value || _loggingIn)
+                              ? null
+                              : () => unawaited(_loginWithPasskey()),
+                          child: const Text('通行密钥'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       Text(
                         '通行密钥需 iOS 15+ 且已在系统内配置',
                         textAlign: TextAlign.center,
                         style: textTheme.labelSmall?.copyWith(
-                          color: Colors.grey.shade600,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       TextButton(
                         onPressed: _loggingIn ? null : _backToUsername,
-                        child: Text(
-                          '返回',
-                          style: textTheme.labelLarge,
-                        ),
+                        child: const Text('返回'),
                       ),
                     ],
                   ],

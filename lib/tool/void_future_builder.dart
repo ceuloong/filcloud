@@ -24,9 +24,25 @@ class _VoidFutureBuilderState extends State<VoidFutureBuilder> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.done) {
             return widget.builder(context);
-          } else {
-            return const Center(child: CircularProgressIndicator());
           }
+          // 列表子节点高度不限，居中组件会把视口撑爆。有界区域（底栏上方的剩余空间、
+          // 固定高度卡片）仍把菊花放在正中。
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              const spinner = CircularProgressIndicator();
+              if (constraints.hasBoundedHeight) {
+                return const Center(child: spinner);
+              }
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Center(
+                  heightFactor: 1,
+                  widthFactor: 1,
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            },
+          );
         });
   }
 }
